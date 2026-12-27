@@ -4,42 +4,37 @@ Web: [URVIA](https://cyarquitectos26-prog.github.io/urvia/) · [Mapa](https://cy
 
 Primera versión navegable de un marketplace de descubrimiento inmobiliario. El feed, los perfiles de agentes y City conectan propiedades con contenido social y pantallas digitales identificadas como patrocinadas cuando corresponde.
 
-## Identidad URVIA
+## Actualización visual URVIA
 
-Identidad original: luna creciente champán con una esfera clara y el nombre URVIA en letra geométrica (`public/brand/urvia-brand-identity.png`). Paleta: azul petróleo `#1E3A52`, champán `#D4B286`, gris cálido `#E9E7E2` y negro `#0F0F0F`. `public/brand/` contiene las versiones SVG horizontal, principal, monocroma e icono, además de la imagen para compartir en redes (`urvia-og.jpg`).
+La renovación aplica la identidad aprobada de URVIA y la composición de Axle: tres paneles laterales, navegación en píldoras, un fondo urbano de Lima y superficies de vidrio. El feed previo continúa debajo de la nueva vista inicial. Las rutas, formularios, controles de City, datos y persistencia existentes se conservan. Para ti enlaza a la sección de videos en `/videos`.
 
-Tipografías alojadas en `app/fonts/` con `next/font/local`: **Sora** para titulares y **Manrope** para lectura (licencia SIL OFL). La compilación ya no depende de Google Fonts.
+El isotipo y la tipografía personalizada se vectorizaron desde el estudio gráfico original de URVIA, sin sustituir las letras por una fuente. `public/brand/` contiene el original y las variantes SVG principal, horizontal para espacios compactos, clara, oscura, monocroma e icono. Paleta: azul petróleo `#1E3A52`, champán `#D4B286`, gris cálido `#E9E7E2` y negro `#0F0F0F`. Motion anima la entrada y el menú; se respeta la preferencia de movimiento reducido. El inicio usa video real de Lima; URVIA City conserva su escena 3D interactiva.
 
-### Portada
+### Inicio: gadgets a la izquierda y cuatro columnas
 
-`lib/hero.ts` elige la escena. `"ciudad"` usa una animación 3D propia: la luna del logotipo sobre una laguna, frente a la ciudad de noche, en horizontal para computadora y en vertical para celular. `"lima"` recupera el montaje anterior con tomas reales de Lima (`urvia-lima-background.mp4`), extraído de un video de YouTube de otra persona: conviene usarlo solo con permiso de su autor.
+`components/home-gadgets.tsx` reúne en una sola columna, en azul petróleo, los distritos, el mapa, el anuncio y los agentes para seguir. El ancho que ocupaba la columna derecha pasa a las publicaciones, que se muestran en cuatro columnas desde 1201 px, en dos hasta 701 px y en una en celular. Los estilos están en `app/inicio.css`.
 
-La portada mantiene el control de pausa, la detención automática al salir de pantalla y la preferencia de movimiento reducido.
+### Serie de videos
 
-### Inicio
+`/videos` abre con la serie de 23 videos de URVIA y conserva los recorridos de propiedades en su propia pestaña. Los archivos están en `public/videos/serie/`, la lista en `lib/data/serie.ts` y los estilos en `app/serie.css`. Estas versiones llevan música propia y efectos, sin voz. En el inicio, `components/serie.tsx` muestra seis portadas.
 
-A la izquierda, el panel azul petróleo (`components/home-widgets.tsx`) reúne distritos, mapa ilustrado de Lima (`components/lima-mini-map.tsx`) y agentes para seguir. A la derecha, las publicaciones usan `PropertyCard` con `variant="post"` y `variant="feature"` en cuatro columnas; las consultas de contenedor de `app/urvia-ui.css` las reducen a tres o dos cuando falta ancho.
+### Video del inicio
 
-Las fotos `property-9.jpg` a `property-16.jpg` son renders 3D propios para los ejemplos que repetían imagen.
+`public/videos/urvia-lima-background.mp4` reemplaza la imagen generada en el inicio. Contiene **cinco clips distintos** extraídos del archivo suministrado `YTDown.com_YouTube_Media_5Yd-y6FVkMg_Lima-Peru-in-4K-Incredible-Scenes-Hidden-Gems_001_1080p.mp4`:
 
-### Equipo digital, Nosotros y Videos
+| Escena | Tramo del original |
+| --- | --- |
+| Ciudad al atardecer | 00:10,8–00:16,0 |
+| Miraflores de noche | 00:21,6–00:26,8 |
+| Centro histórico | 01:09,6–01:14,8 |
+| Edificios junto al malecón | 02:08,0–02:13,2 |
+| Costa y panorama urbano | 05:29,8–05:35,0 |
 
-- `/equipo`: diez agentes. Seis funcionan en el navegador con reglas y datos públicos (`lib/equipo.ts`): búsqueda en lenguaje natural, comparación de precio por m², cuota y alcabala, lista de documentos, orientación solar y señales de estafa. Los otros cuatro aparecen como «Pronto».
-- `/nosotros`: presentación del fundador.
-- `/videos`: reproductor de la serie URVIA. Los archivos están en `public/videos/serie/` y la lista en `lib/data/serie.ts`. Estas versiones llevan música propia y efectos, sin voz.
-- `lib/contact.ts`: completa correo, WhatsApp, Instagram y TikTok cuando existan. Los enlaces aparecen solos en el pie de página.
+Cada toma dura 5,2 segundos antes de los solapamientos. Disolvencias de **0,8 segundos** unen todas las escenas y el cierre con el inicio del loop. Resultado: **22 segundos, 1920 × 1080, 25 fps, H.264, sin audio, 8,20 MB** (8.204.396 bytes). Se conserva la resolución original; la compresión usa CRF 25, límite de bitrate de 3 Mbps y MP4 con faststart. El montaje se entrega en un solo archivo para reproducir las transiciones con un único decodificador.
 
-### Datos que hay que actualizar
+El fotograma `public/images/urvia-lima-poster.webp` se muestra antes de la reproducción. Hay control de pausa/reproducción, una capa de contraste para los textos y pausa automática al salir del inicio de la pantalla o cambiar de pestaña. Con movimiento reducido, el fondo permanece fijo hasta que el usuario pulsa reproducir. No se carga el video completo original de 208 MB.
 
-| Dato | Dónde | Vigencia |
-| --- | --- | --- |
-| UIT (alcabala) | `lib/equipo.ts`, `uit` | 2026: S/ 5 500. Cambia cada 1 de enero |
-| Tasa hipotecaria promedio en soles | `lib/equipo.ts`, `averageRate` | SBS, 24 de diciembre de 2026 |
-| Precio mediano por m² | `lib/equipo.ts`, `pricePerSqm` | BCRP, primer trimestre de 2026 |
-
-Los avatares de los agentes de ejemplo (`public/images/avatars/`) son ilustraciones propias. No representan a personas reales.
-
-El almacenamiento mantiene la clave heredada `urba-demo-v1` para conservar las publicaciones, colecciones y acciones previas en este navegador.
+El almacenamiento mantiene la clave heredada `urba-demo-v1` para conservar todas las publicaciones, colecciones y acciones previas en este navegador.
 
 ## Ejecutar
 
@@ -60,7 +55,6 @@ Abre [http://localhost:3000](http://localhost:3000). Para validar: `npm run type
 | `/explore`, `/map`, `/videos`, `/city` | Descubrimiento |
 | `/property/[slug]`, `/district/[slug]` | Detalles públicos |
 | `/agents`, `/agent/[username]` | Agentes y seguimiento |
-| `/equipo`, `/nosotros` | Equipo digital y fundador |
 | `/collections`, `/messages` | Guardados y conversaciones |
 | `/publish` | Publicación paso a paso |
 | `/dashboard`, `/dashboard/promote`, `/dashboard/promote/create` | Panel y campañas |
@@ -69,7 +63,7 @@ Abre [http://localhost:3000](http://localhost:3000). Para validar: `npm run type
 
 ## Exportar para GitHub Pages
 
-`npm run build:pages` genera la web estática en `out/`, con todas las páginas, imágenes sin servidor de optimización, enlaces a directorios y `.nojekyll`. La exportación usa `basePath: /urvia` para `https://cyarquitectos26-prog.github.io/urvia/`. `lib/paths.ts` aplica ese prefijo a medios, iconos y texturas, incluyendo publicaciones guardadas con rutas anteriores. Next añade el prefijo a enlaces y navegación. `URVIA_PAGES_URL` permite ajustar los metadatos. `npm run dev` conserva el modo habitual en la raíz local.
+`npm run build:pages` genera la web estática en `out/`, con 65 páginas, imágenes sin servidor de optimización, enlaces a directorios y `.nojekyll`. La exportación usa `basePath: /urvia` para `https://cyarquitectos26-prog.github.io/urvia/`. `lib/paths.ts` aplica ese prefijo a medios, iconos y texturas, incluyendo publicaciones guardadas con rutas anteriores. Next añade el prefijo a enlaces y navegación. `URVIA_PAGES_URL` permite ajustar los metadatos. `npm run dev` conserva el modo habitual en la raíz local.
 
 El repositorio `cyarquitectos26-prog/urvia` conserva el historial del código anterior. En Settings → Pages, la fuente es GitHub Actions. `.github/workflows/pages.yml` instala con `npm ci`, compila y publica exclusivamente `out/` al actualizar `main`. No se exportan los datos almacenados en el navegador. Las claves heredadas se conservan: el dominio de GitHub Pages sigue siendo el mismo y cambiar de subcarpeta no separa su localStorage.
 
