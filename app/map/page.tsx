@@ -34,7 +34,7 @@ function MapContent() {
 
   return <div className={`map-page ${full ? "map-full" : ""}`}>
     <div className="map-page-header">
-      <div><span className="eyebrow"><MapPin size={14} /> EXPLORA LA CIUDAD</span><h1>Lima, a tu manera</h1><p aria-live="polite">{items.length} {items.length === 1 ? "propiedad" : "propiedades"} en el mapa{bounds ? " · en esta zona" : ""}</p></div>
+      <div><span className="eyebrow"><MapPin size={14} /> Explora la ciudad</span><h1>Lima, a tu manera</h1><p aria-live="polite">{items.length} {items.length === 1 ? "propiedad" : "propiedades"} en el mapa{bounds ? " · en esta zona" : ""}</p></div>
       <button className="button ghost" aria-pressed={full} onClick={() => setFull(!full)}>{full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}{full ? "Ver lista" : "Ampliar mapa"}</button>
     </div>
     <div className="map-search-bar">
