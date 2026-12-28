@@ -201,7 +201,7 @@ def _poli(d,paso=1):
     p=[tuple(map(float,a.split(','))) for a in re.findall(r'[ML]([-\d.]+,[-\d.]+)',d)];return p[::paso]
 def monumento(m):
     """la luna dorada y la esfera blanca del logotipo original, de 20 m, dentro del espejo de agua"""
-    d=json.load(open(RAIZ+'luna.json'));P=_poli(d['OUTER']);W=d['W'];esc=20./max(y for _,y in P);cz=-229.;yb=-2.85+.35;T=1.5
+    d=json.load(open(RAIZ+'gen/luna.json'));P=_poli(d['OUTER']);W=d['W'];esc=20./max(y for _,y in P);cz=-229.;yb=-2.85+.35;T=1.5
     import numpy as np
     xs=[p[0] for p in P];cx=(min(xs)+max(xs))/2;hy=max(y for _,y in P)
     Q=[((x-cx)*esc-1.2,(hy-y)*esc+yb-.55) for x,y in P]

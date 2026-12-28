@@ -46,16 +46,16 @@ export interface CityScreen { placement: CityBillboardPlacement; story: CityStor
 /** Plano de pantallas: soporte, centro en metros, giro en grados y tamaño. La avenida corre hacia -z y termina frente al mar.
  *  Las posiciones coinciden con los bastidores modelados en public/city/avenida.bin (ver tools/city). */
 const plano: [string, string, [number, number, number], number, [number, number], CityScreenSize][] = [
-  ["A01", "alameda-1240", [-24.3, 18.9, -11.7], 0, [12.4, 9.3], "mega"],
-  ["A02", "residencial-celosia", [23.9, 15.6, -13.7], 0, [11.8, 6.64], "wide"],
+  ["A01", "alameda-1240", [-24.3, 20.6, -11.7], 0, [12.4, 9.3], "mega"],
+  ["A02", "residencial-celosia", [23.9, 17.4, -13.7], 0, [11.8, 6.64], "wide"],
   ["A03", "alameda", [3.95, 2.65, 10.2], -14, [2.3, 4.1], "corner"],
   ["A04", "panaderia", [-25.4, 14.6, -49.7], 0, [14.4, 9], "mega"],
   ["A05", "cafe-bar", [25.4, 15.9, -51.6], 0, [13, 7.3], "wide"],
   ["A06", "residencial-celosia", [14.75, 10.6, -29], -58, [8.6, 4.85], "video"],
-  ["A07", "balcones-norte", [25.4, 19.2, -65.7], 0, [13.2, 9.9], "mega"],
+  ["A07", "balcones-norte", [25.4, 23.4, -65.7], 0, [13.2, 9.9], "mega"],
   ["A08", "panaderia", [-14.75, 9.4, -61.5], 58, [8.4, 5.6], "wide"],
   ["A09", "alameda", [-3.95, 2.65, -59.6], 14, [2.3, 4.1], "corner"],
-  ["A10", "torre-cowork", [-25.4, 18.4, -87.7], 0, [13.2, 9.9], "mega"],
+  ["A10", "torre-cowork", [-25.4, 21.4, -87.7], 0, [13.2, 9.9], "mega"],
   ["A11", "balcones-norte", [14.75, 9.6, -79], -58, [8.4, 5.6], "wide"],
   ["A12", "obra-alameda", [14.9, 5.9, -96], -52, [8.6, 5.7], "corner"],
   ["A13", "bodega-60", [25.4, 14.8, -127.7], 0, [14.4, 9], "mega"],
@@ -64,7 +64,7 @@ const plano: [string, string, [number, number, number], number, [number, number]
   ["A16", "mirador", [-25.4, 18.9, -145.7], 0, [13.2, 9.9], "mega"],
   ["A17", "bodega-60", [14.75, 9.4, -141], -58, [8.4, 5.6], "wide"],
   ["A18", "alameda", [3.95, 2.65, -137.3], -14, [2.3, 4.1], "corner"],
-  ["A19", "terraza", [25.4, 17.6, -163.7], 0, [13.2, 9.9], "mega"],
+  ["A19", "terraza", [25.4, 20.9, -163.7], 0, [13.2, 9.9], "mega"],
   ["A20", "mirador", [-14.75, 9.4, -163], 58, [8.4, 5.6], "wide"],
   ["A21", "alameda", [-3.95, 2.65, -168.5], 14, [2.3, 4.1], "corner"],
 ];

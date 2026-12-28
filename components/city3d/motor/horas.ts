@@ -26,7 +26,7 @@ export const HORAS: Record<Hora, Ambiente> = {
     // sol de media mañana a la espalda, cielo azul despejado: proporciones de la atmósfera simulada en tools/city
     cielo: v(.40, .60, 1.00), poniente: v(.34, .42, .52), lampara: v(.02, .013, .006), pantalla: v(.05, .06, .07), rebote: v(4.6, 4.2, 3.55),
     sol: v(-.30, .80, .62).normalize(), solColor: v(5.0, 4.5, 3.75), nieblaE: v(1.42, 1.82, 2.12), nieblaO: v(1.48, 1.88, 2.18), niebla: .00050,
-    foco: 0, baliza: 1, umbral: .04, interior: v(1.0, .92, .82), tienda: v(1.9, 1.75, 1.55), led: 4.6, mojado: .10,
+    foco: 0, baliza: 1, umbral: .04, interior: v(1.0, .92, .82), tienda: v(1.9, 1.75, 1.55), led: 5.0, mojado: .10,
     expo: .94, con: 1.40, bri: .05, sat: 1.26, vin: .20, tono: v(1.01, 1, .985), cieloG: 2.6, luna: .0,
   },
 };

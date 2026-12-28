@@ -22,7 +22,7 @@ xs=np.arange(-3.,3.1,.5);zs=np.arange(-179.,40.,1.);Xc,Zc=[v.reshape(-1) for v i
 for p in PANT:
     i_,(x,y,z),an,w,h=p[:5];c_,s_=math.cos(an),math.sin(an);n_=np.array([s_,0,c_]);uv=[(u,v) for u in np.linspace(-.46,.46,11) for v in np.linspace(-.44,.44,7)]
     pts=np.array([[x+u*w*c_+.12*s_,y+v*h,z-u*w*s_+.12*c_] for u,v in uv],np.float32);d=np.array([x,y,z])-C;ds=np.linalg.norm(d,axis=1);fr=-(d*n_).sum(1)/ds;lim=(4.5,9.) if w<3 else (13.,62.);ok=np.nonzero((fr>.35)&(ds>lim[0])&(ds<lim[1]))[0]
-    a_=np.repeat(C[ok],len(pts),0).astype(np.float32);b_=np.tile(pts,(len(ok),1)).astype(np.float32);o_=np.zeros(len(a_),np.uint8);L.tapados(len(a_),ap(a_),ap(b_),ap(o_));tt=np.maximum(o_*1.,tapa(a_,b_)).reshape(len(ok),-1);vis=1-tt.mean(1)
+    a_=np.repeat(C[ok],len(pts),0).astype(np.float32);b_=np.tile(pts,(len(ok),1)).astype(np.float32);o_=np.zeros(len(a_),np.uint8);L.tapados(len(a_),ap(a_),ap(b_),ap(o_));tt=np.maximum(o_*1.,tapa(a_,b_)).reshape(len(ok),-1);pe=np.array([1+2.2*(v<-.08 and u<.25)+1.0*(u<-.05 and v>.24) for u,v in uv]);vis=1-(tt*pe).sum(1)/pe.sum()
     alto=(y-1.8)/ds[ok];ideal=6.2 if w<3 else max(w*2.05,19.);pun=vis*3.2-np.abs(np.log(ds[ok]/ideal))*.42+fr[ok]*.75-np.maximum(alto-.42,0)*1.6-np.abs(C[ok,0])*.02
     b=int(np.argmax(pun));k=ok[b];foco[i_]=[round(float(C[k,0]),2),round(float(C[k,2]),2),round(float(vis[b]),2),round(float(ds[k]),1)];print(i_,foco[i_],'frente %.2f alto %.2f'%(fr[k],alto[b]))
 J['foco']=foco;json.dump(J,open(RAW+'ciudad.json','w'),ensure_ascii=False)
