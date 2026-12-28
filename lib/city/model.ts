@@ -5,6 +5,7 @@ import { money, propertyMatch } from "@/lib/domain";
 import type { BillboardVariant, Promotion, Property, SearchIntent } from "@/types";
 
 export type CityQuality = "auto" | "low" | "medium" | "high";
+export type CityHour = "tarde" | "noche" | "dia";
 export type CityZone = "central-avenue" | "luxury-district" | "project-district" | "land-district" | "creator-district" | "investment-district";
 export type CityScreenSize = "mega" | "wide" | "corner" | "video";
 export type CityAdProduct = "featured_screen" | "mega_billboard" | "video_billboard" | "corner_screen" | "district_sponsor" | "project_launch" | "agent_spotlight" | "city_takeover";
@@ -42,16 +43,36 @@ export interface CityStory {
 }
 export interface CityScreen { placement: CityBillboardPlacement; story: CityStory }
 
-const rowDepths = [0, -28, -56, -84, -112, -140, -168];
-export const cityPlacements: CityBillboardPlacement[] = rowDepths.flatMap((z, row) => {
-  const side = row % 2 === 0 ? -1 : 1;
-  const base = row * 3;
-  return [
-    { screenId: `A${String(base + 1).padStart(2, "0")}`, building: `tower-${row * 2 + 1}`, position: [row === 0 ? -13.2 : -5.65, row === 0 ? 12.5 : 10.5 + row % 3, row === 0 ? 0.2 : z - 7], rotation: [0, row === 0 ? 0 : Math.PI / 3, 0], dimensions: row === 0 ? [10, 11] : [8.2, 7.2], size: "mega" as const, visibilityScore: 98 - row * 4 },
-    { screenId: `A${String(base + 2).padStart(2, "0")}`, building: `tower-${row * 2 + 2}`, position: [row === 0 ? 13.2 : 5.65, row === 0 ? 10.8 : 10.4 + row % 3, row === 0 ? 0.2 : z - 7], rotation: [0, row === 0 ? 0 : -Math.PI / 3, 0], dimensions: row === 0 ? [9.8, 6.8] : [7.8, 6.4], size: "wide" as const, visibilityScore: 94 - row * 4 },
-    { screenId: `A${String(base + 3).padStart(2, "0")}`, building: row === 0 ? "avenue-gate" : `tower-${row * 2 + (side < 0 ? 1 : 2)}`, position: row === 0 ? [0, 12, -13] : [side * 6.1, 17.5 + row % 3, z - 12], rotation: [0, row === 0 ? 0 : -side * Math.PI / 3, 0], dimensions: row === 0 ? [13.5, 5.8] : [5.9, row === 1 || row === 4 ? 7.8 : 3.8], size: row === 1 || row === 4 ? "video" as const : "corner" as const, visibilityScore: 86 - row * 4 },
-  ].map((screen): CityBillboardPlacement => ({ ...screen, position: screen.position as [number, number, number], dimensions: screen.dimensions as [number, number], rotation: screen.rotation as [number, number, number], id: `city-main-${screen.screenId.slice(1).padStart(3, "0")}`, cityZone: "central-avenue", facade: "street", orientation: "toward-avenue" }));
-});
+/** Plano de pantallas: soporte, centro en metros, giro en grados y tamaño. La avenida corre hacia -z y termina frente al mar.
+ *  Las posiciones coinciden con los bastidores modelados en public/city/avenida.bin (ver tools/city). */
+const plano: [string, string, [number, number, number], number, [number, number], CityScreenSize][] = [
+  ["A01", "alameda-1240", [-24.3, 18.9, -11.7], 0, [12.4, 9.3], "mega"],
+  ["A02", "residencial-celosia", [23.9, 15.6, -13.7], 0, [11.8, 6.64], "wide"],
+  ["A03", "alameda", [3.95, 2.65, 10.2], -14, [2.3, 4.1], "corner"],
+  ["A04", "panaderia", [-25.4, 14.6, -49.7], 0, [14.4, 9], "mega"],
+  ["A05", "cafe-bar", [25.4, 15.9, -51.6], 0, [13, 7.3], "wide"],
+  ["A06", "residencial-celosia", [14.75, 10.6, -29], -58, [8.6, 4.85], "video"],
+  ["A07", "balcones-norte", [25.4, 19.2, -65.7], 0, [13.2, 9.9], "mega"],
+  ["A08", "panaderia", [-14.75, 9.4, -61.5], 58, [8.4, 5.6], "wide"],
+  ["A09", "alameda", [-3.95, 2.65, -59.6], 14, [2.3, 4.1], "corner"],
+  ["A10", "torre-cowork", [-25.4, 18.4, -87.7], 0, [13.2, 9.9], "mega"],
+  ["A11", "balcones-norte", [14.75, 9.6, -79], -58, [8.4, 5.6], "wide"],
+  ["A12", "obra-alameda", [14.9, 5.9, -96], -52, [8.6, 5.7], "corner"],
+  ["A13", "bodega-60", [25.4, 14.8, -127.7], 0, [14.4, 9], "mega"],
+  ["A14", "torre-cowork", [-14.75, 9.8, -103], 58, [8.4, 5.6], "wide"],
+  ["A15", "alameda", [-3.95, 2.65, -111], 14, [2.3, 4.1], "video"],
+  ["A16", "mirador", [-25.4, 18.9, -145.7], 0, [13.2, 9.9], "mega"],
+  ["A17", "bodega-60", [14.75, 9.4, -141], -58, [8.4, 5.6], "wide"],
+  ["A18", "alameda", [3.95, 2.65, -137.3], -14, [2.3, 4.1], "corner"],
+  ["A19", "terraza", [25.4, 17.6, -163.7], 0, [13.2, 9.9], "mega"],
+  ["A20", "mirador", [-14.75, 9.4, -163], 58, [8.4, 5.6], "wide"],
+  ["A21", "alameda", [-3.95, 2.65, -168.5], 14, [2.3, 4.1], "corner"],
+];
+export const cityPlacements: CityBillboardPlacement[] = plano.map(([screenId, building, position, giro, dimensions, size], i) => ({
+  id: `city-main-${screenId.slice(1).padStart(3, "0")}`, screenId, building, position, dimensions, size,
+  rotation: [0, giro * Math.PI / 180, 0], visibilityScore: [98, 94, 86][i % 3] - Math.floor(i / 3) * 4,
+  cityZone: "central-avenue", facade: "street", orientation: "toward-avenue",
+}));
 
 export const sponsoredScreenIds = ["A01", "A07", "A12", "A16", "A19"];
 export const cityAdvertisingInventory: { product: CityAdProduct; screenIds: string[]; availability: "demo" | "future" }[] = [
