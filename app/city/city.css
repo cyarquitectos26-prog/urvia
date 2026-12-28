@@ -116,6 +116,7 @@ body:has(.city-experience){padding-bottom:0;overflow:hidden}
 .city-filters button small{font-size:11px;opacity:.65}
 .city-filters button:hover{border-color:#D4B286}
 .city-filters button.active{background:#D4B286;border-color:#D4B286;color:#13283a}
+.city-canvas-wrap{isolation:isolate}
 .city-pins{position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .5s}
 .city-pins.on{opacity:1}
 .city-pin{position:absolute;left:0;top:0;display:grid;padding:7px 12px 8px;border:0;border-radius:12px;background:#13283ae8;color:#fff;text-align:left;white-space:nowrap;box-shadow:0 6px 18px #0d1a2666;transition:opacity .3s,background .2s}
