@@ -68,6 +68,7 @@ export default function CityExperience() {
   }, []);
   useEffect(() => { const id = new URLSearchParams(window.location.search).get("billboard"); if (id && screens.some(s => s.placement.screenId === id)) queueMicrotask(() => { setSelectedId(id); setFocusId(id); }); }, [screens]);
   useEffect(() => () => { sound.current?.cierra(); sound.current = null; }, []);
+  useEffect(() => { if (!searchMessage.endsWith("encontrada")) return; const t = window.setTimeout(() => setSearchMessage(""), 3200); return () => window.clearTimeout(t); }, [searchMessage]);
 
   const select = useCallback((id: string) => { const screen = screens.find(s => s.placement.screenId === id); if (!screen) return; setSelectedId(id); setShowSettings(false); setArrival(false); setSearchMessage(""); const url = new URL(window.location.href); url.searchParams.set("billboard", id); window.history.replaceState({}, "", url); recordCityEvent({ name: "billboardClick", screenId: id, promotionId: screen.story.promotionId }); }, [screens]);
   const focus = useCallback((id: string) => { setFocusId(`${id}:${Date.now()}`); setAutoTour(false); setView("calle"); setWalked(true); select(id); }, [select]);

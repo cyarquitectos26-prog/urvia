@@ -279,7 +279,7 @@ void main(){
   vec3 V=normalize(cameraPosition-vP);float c=max(dot(V,uNor),0.);
   vec3 m=texture(uMapa,vUv).rgb;vec2 px=vUv*uRes;float ce=max(fwidth(px.x),fwidth(px.y));
   vec2 g=abs(fract(px)-.5);float pt=1.-smoothstep(.24,.44,max(g.x,g.y));m*=mix(1.55*pt+.12,1.,smoothstep(.22,.55,ce));
-  m*=uLed*mix(.62,1.,pow(c,.35))*(1.+.10*uActiva);
+  m=max(mix(vec3(dot(m,vec3(.2126,.7152,.0722))),m,1.14),0.);m*=uLed*mix(.62,1.,pow(c,.35))*(1.+.10*uActiva);
   if(uSimple<.5){float f=.04+.96*pow(1.-c,5.);m+=textureLod(uEnv,corrige(vP,reflect(-V,uNor)),3.).rgb*f*.30;}
   sal=vec4(niebla(m,vP),1.);
 }`;

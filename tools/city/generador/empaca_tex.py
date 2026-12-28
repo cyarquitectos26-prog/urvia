@@ -7,7 +7,7 @@ D=(RAIZ+'tex/');W=(RAIZ+'web/pub/');AN=int(sys.argv[1]) if len(sys.argv)>1 else 
 def g(a,n,q=86,**k):Image.fromarray(a).save(W+n,quality=q,method=6,**k);print(n,os.path.getsize(W+n)//1024,'K',a.shape)
 rgb=lambda p:cv2.imread(p)[:,:,::-1]
 if 'cielo' not in sys.argv:
-    g(rgb(D+'materiales.png'),'materiales.webp',88);g(rgb(D+'suelos_c.png'),'suelos-color.webp',88);g(rgb(D+'suelos_n.png'),'suelos-relieve.webp',84)
+    g(rgb(D+'materiales.png'),'materiales.webp',82);g(rgb(D+'suelos_c.png'),'suelos-color.webp',81);g(rgb(D+'suelos_n.png'),'suelos-relieve.webp',79)
     from texturas import ruido
     r=np.stack([ruido(2.0,201,n=512),ruido(1.7,202,n=512),ruido(2.3,203,n=512,lo=2)],-1);r=np.clip(r*.20+.5,0,1);g((r*255).astype(np.uint8),'ruido.webp',92)
     a=np.zeros((314*4,2048,3),np.uint8)

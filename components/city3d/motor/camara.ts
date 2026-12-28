@@ -13,6 +13,8 @@ const acota = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** Caminar, mirar, volar y acercarse a una pantalla. Todo el movimiento de la cámara vive aquí. */
 export class Camara {
+  /** Detiene el giro suave de la vista aérea mientras se apunta a una etiqueta. */
+  espera = false;
   vista: Vista = "calle"; tour = false; readonly mando: Mando = { forward: 0, side: 0 };
   private x = INICIO.x; private z = INICIO.z; private y = .15 + OJOS; private yaw = 0; private pitch = INICIO.pitch; private fov = FOV; private vx = 0; private vz = 0;
   private tYaw = 0; private tPitch = INICIO.pitch; private tFov = FOV; private ruta: { x: number; z: number; yaw?: number; pitch?: number; fov?: number; id?: string } | null = null;
@@ -81,7 +83,7 @@ export class Camara {
   avanzaCuadro(dt: number, reducido: boolean) {
     const k = this.teclas, ade = Number(k.has("w") || k.has("arrowup")) - Number(k.has("s") || k.has("arrowdown")) + this.mando.forward, lat = Number(k.has("d")) - Number(k.has("a")) + this.mando.side, gira = Number(k.has("arrowleft") || k.has("q")) - Number(k.has("arrowright") || k.has("e")), cam = this.c.camara, P = new THREE.Vector3(), Q = new THREE.Quaternion(); let F = FOV, S = .17; const ancho = cam.aspect < 1 ? 1.22 : 1;
     if (this.vista === "aerea") {
-      const v = 34 * dt * (k.has("shift") ? 2 : 1); this.tOrb.z = acota(this.tOrb.z - (ade * Math.cos(this.orb.az) - lat * Math.sin(this.orb.az) * -1) * v, -215, 20); this.tOrb.x = acota(this.tOrb.x + (lat * Math.cos(this.orb.az) - ade * Math.sin(this.orb.az)) * v, -50, 50); this.tOrb.az = acota(this.tOrb.az + gira * dt * .9, -1.05, 1.05); this.tOrb.el = Math.max(this.tOrb.el, .34 + .34 * Math.abs(this.tOrb.az)); if (!reducido && !this.arrastre && !ade && !lat) { this.quieto += dt; if (this.quieto > 3) this.tOrb.az = acota(this.tOrb.az + Math.cos((this.quieto - 3) * .11) * .034 * dt * Math.min(1, (this.quieto - 3) / 3), -1.05, 1.05); } else this.quieto = 0;
+      const v = 34 * dt * (k.has("shift") ? 2 : 1); this.tOrb.z = acota(this.tOrb.z - (ade * Math.cos(this.orb.az) - lat * Math.sin(this.orb.az) * -1) * v, -215, 20); this.tOrb.x = acota(this.tOrb.x + (lat * Math.cos(this.orb.az) - ade * Math.sin(this.orb.az)) * v, -50, 50); this.tOrb.az = acota(this.tOrb.az + gira * dt * .9, -1.05, 1.05); this.tOrb.el = Math.max(this.tOrb.el, .34 + .34 * Math.abs(this.tOrb.az)); if (!reducido && !this.espera && !this.arrastre && !ade && !lat) { this.quieto += dt; if (this.quieto > 3) this.tOrb.az = acota(this.tOrb.az + Math.cos((this.quieto - 3) * .11) * .034 * dt * Math.min(1, (this.quieto - 3) / 3), -1.05, 1.05); } else this.quieto = 0;
       for (const e of ["az", "el", "r", "x", "z"] as const) this.orb[e] = suave(this.orb[e], this.tOrb[e], 5, dt); const o = this.orb, h = Math.cos(o.el) * o.r; P.set(o.x + Math.sin(o.az) * h, 4 + Math.sin(o.el) * o.r, o.z + Math.cos(o.az) * h); Q.setFromRotationMatrix(new THREE.Matrix4().lookAt(P, new THREE.Vector3(o.x, 8, o.z), new THREE.Vector3(0, 1, 0))); F = 44; S = cam.aspect < 1 ? .04 : .11;
     } else {
       if (ade || lat || gira) { this.ruta = null; this.tour = false; if (this.tFov < FOV - 1) this.tFov = FOV; } const R = this.ruta;
