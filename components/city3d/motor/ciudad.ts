@@ -130,8 +130,8 @@ export class Ciudad {
     const m = new THREE.Mesh(g, this.mat(G.LETRA_V, G.LETRA_F, {}, { transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 4; m.name = "letreros"; this.escena.add(m); this.borrar.push(g);
   }
   private montaSombra() {
-    const n = this.op.calidad === "high" ? 8192 : this.op.calidad === "medium" ? 4096 : 2048, w = Math.min(n, this.gl.capabilities.maxTextureSize), h = w / 2; const rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true, format: THREE.RGBAFormat }); const dt = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); dt.compareFunction = THREE.LessEqualCompare; dt.magFilter = dt.minFilter = THREE.LinearFilter; rt.depthTexture = dt; this.sombraRt = rt; this.u.uSombra.value = dt; this.u.uSombraT.value = 1 / w; this.u.uSombraN.value = 660 / w; this.borrar.push(rt, dt); const vacia = (q: THREE.WebGLRenderTarget) => { this.gl.setRenderTarget(q); this.gl.clear(true, true, false); this.gl.setRenderTarget(null); }; vacia(rt);
-    this.u.uSombraC.value = dt; if (this.op.calidad === "low") return; const m = this.op.calidad === "high" ? 4096 : 2048, rc = new THREE.WebGLRenderTarget(m, m, { depthBuffer: true, format: THREE.RGBAFormat }), dc = new THREE.DepthTexture(m, m, THREE.UnsignedIntType); dc.compareFunction = THREE.LessEqualCompare; dc.magFilter = dc.minFilter = THREE.LinearFilter; rc.depthTexture = dc; this.cercaRt = rc; this.u.uSombraC.value = dc; this.u.uSombraCT.value = 1 / m; this.borrar.push(rc, dc); vacia(rc);
+    const n = this.op.calidad === "high" ? 8192 : this.op.calidad === "medium" ? 4096 : 2048, w = Math.min(n, this.gl.capabilities.maxTextureSize), h = w / 2; const rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true, format: THREE.RedFormat }); const dt = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); dt.compareFunction = THREE.LessEqualCompare; dt.magFilter = dt.minFilter = THREE.LinearFilter; rt.depthTexture = dt; this.sombraRt = rt; this.u.uSombra.value = dt; this.u.uSombraT.value = 1 / w; this.u.uSombraN.value = 660 / w; this.borrar.push(rt, dt); const vacia = (q: THREE.WebGLRenderTarget) => { this.gl.setRenderTarget(q); this.gl.clear(true, true, false); this.gl.setRenderTarget(null); }; vacia(rt);
+    this.u.uSombraC.value = dt; if (this.op.calidad === "low") return; const m = this.op.calidad === "high" ? 4096 : 2048, rc = new THREE.WebGLRenderTarget(m, m, { depthBuffer: true, format: THREE.RedFormat }), dc = new THREE.DepthTexture(m, m, THREE.UnsignedIntType); dc.compareFunction = THREE.LessEqualCompare; dc.magFilter = dc.minFilter = THREE.LinearFilter; rc.depthTexture = dc; this.cercaRt = rc; this.u.uSombraC.value = dc; this.u.uSombraCT.value = 1 / m; this.borrar.push(rc, dc); vacia(rc);
   }
   /** Sombras nítidas alrededor de quien camina: hojas, barandas y balcones. Se rehacen solo al avanzar unos metros. */
   private haceSombraCerca(s: THREE.Vector3) {
@@ -168,8 +168,8 @@ export class Ciudad {
   tamano(w: number, h: number, dpr: number) {
     this.W = Math.max(2, Math.round(w * dpr * this.escalaRender)); this.H = Math.max(2, Math.round(h * dpr * this.escalaRender)); this.gl.setPixelRatio(1); this.gl.setSize(this.W, this.H, false); this.camara.aspect = w / h;
     this.rt?.dispose(); this.refl?.dispose(); this.bri.forEach(r => r.dispose()); this.sube.forEach(r => r.dispose()); this.bri = []; this.sube = [];
-    const q = this.op.calidad, f = q === "high" ? { type: THREE.HalfFloatType } : { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type }, t = { ...f, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter } as THREE.RenderTargetOptions;
-    this.rt = new THREE.WebGLRenderTarget(this.W, this.H, { ...t, samples: this.muestras, depthBuffer: true });
+    const q = this.op.calidad, g = this.gl.getContext() as WebGL2RenderingContext, ligero = q !== "high" && this.gl.extensions.has("EXT_color_buffer_float"), f = ligero ? { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type } : { type: THREE.HalfFloatType }, tope = Math.max(0, ...(g.getInternalformatParameter(g.RENDERBUFFER, ligero ? g.R11F_G11F_B10F : g.RGBA16F, g.SAMPLES) as Int32Array | null ?? [])), t = { ...f, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter } as THREE.RenderTargetOptions;
+    this.rt = new THREE.WebGLRenderTarget(this.W, this.H, { ...t, samples: Math.min(this.muestras, tope), depthBuffer: true });
     if (q !== "low") { const k = q === "high" ? .6 : .46; this.refl = new THREE.WebGLRenderTarget(Math.round(this.W * k), Math.round(this.H * k), { type: THREE.HalfFloatType, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, depthBuffer: true }); }
     this.u.uReflejo.value = this.refl?.texture || null; this.u.uHayReflejo.value = this.refl ? 1 : 0;
     let a = this.W >> 1, b = this.H >> 1; for (let i = 0; i < 6 && Math.min(a, b) > 6; i++) { this.bri.push(new THREE.WebGLRenderTarget(a, b, { ...t, depthBuffer: false })); if (i) this.sube.push(new THREE.WebGLRenderTarget(this.bri[i - 1].width, this.bri[i - 1].height, { ...t, depthBuffer: false })); a >>= 1; b >>= 1; }
@@ -201,6 +201,8 @@ export class Ciudad {
     try { await this.gl.compileAsync(this.escena, this.camara); } catch { /* el primer cuadro compila lo que falte */ }
     for (let i = 0; i < CUBOS.length; i++) this.haceCubo(i); for (let i = 0; i < CUBOS.length; i++) this.haceCubo(i); this.listo = true;
   }
+  /** Espera a que la tarjeta gráfica termine de verdad: así la primera imagen aparece sin tirones. */
+  termina() { const g = this.gl.getContext() as WebGL2RenderingContext; this.gl.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }
   private ponSol() { const s = this.u.uSolDir.value as THREE.Vector3; s.copy(this.amb.sol); (this.u.uNieblaAz.value as THREE.Vector2).set(HORAS.tarde.sol.x, HORAS.tarde.sol.z).normalize(); }
 
   cuadro(dt: number) {
