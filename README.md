@@ -75,8 +75,9 @@ Las propiedades precargadas mantienen sus rutas. En la versión estática, las p
 
 - `app/`: rutas App Router, metadata y estilos.
 - `components/`: shell, tarjetas, billboards, mapa, agenda, formularios y estado de la demo.
-- `components/city3d/`: escena React Three Fiber aislada, controles, pantallas interactivas, clips silenciosos y alternativa editorial 2D.
-- `lib/city/`: inventario espacial de Central Avenue (21 pantallas), selección de contenido y medición local de viewability.
+- `components/city3d/`: interfaz de City, alternativa editorial 2D y, en `motor/`, la escena three.js (luz, cielo, cámara, pantallas, tránsito, personas y sonido).
+- `lib/city/`: inventario espacial de Central Avenue (21 pantallas), planta de la avenida, selección de contenido y medición local de viewability.
+- `public/city/`: modelos, texturas y cielos de City, con sus créditos. `tools/city/` contiene las fuentes que los generan.
 - `components/ui/`: primitivos compatibles con la convención de shadcn/ui; Tailwind v3 está configurado junto con tokens CSS propios.
 - `types/`: modelos de dominio sin `any`.
 - `lib/data/mock.ts`: 30 propiedades coherentes de Lima y contenido relacionado.
@@ -101,9 +102,15 @@ Las calles requieren conexión. Si el proveedor no responde, la lista, los filtr
 
 ## City 3D
 
-`/city` muestra una avenida nocturna ficticia con 14 edificios y 21 pantallas. Usa las mismas propiedades, agentes, preferencias, guardados y campañas que el resto de la app. El anunciante puede seleccionar una de cinco pantallas premium en `/dashboard/promote/create`; la promoción creada aparece en su ubicación dentro de City. Un enlace como `/city?billboard=A12` enfoca una pantalla. Las impresiones locales exigen visibilidad en cámara, distancia y 1,2 segundos de exposición. El dashboard muestra esas métricas de sesión separadas de las cifras demo precargadas.
+`/city` es una avenida ficticia de Lima, con arquitectura contemporánea y dos casonas, que termina en una plaza frente al mar. Tiene 17 edificios y 21 pantallas que muestran las mismas propiedades, agentes, preferencias, guardados y campañas que el resto de la app. Abre de día, con cielo azul; el atardecer y la noche se eligen en la barra superior y la elección se recuerda en el navegador.
 
-Controles: `W`/`↑` avanzar; `S`/`↓` retroceder; `A`/`←` y `D`/`→` desplazarse lateralmente; arrastrar para mirar; scroll para avanzar; botones táctiles en móvil. Hay recorrido automático, búsqueda/teletransporte, minimapa opcional, calidades Auto/Baja/Media/Alta y vista 2D manual o automática cuando no hay WebGL o baja el rendimiento. El sonido ambiental solo empieza si el usuario lo activa. Dos pantallas reproducen clips de seis segundos, creados desde fotos de las propiedades, en loop y sin audio. No son tours reales.
+La luz indirecta está calculada de antemano por grupos (cielo, poniente, lámparas, pantallas y rebote del sol) y la escena los combina según la hora; las sombras del sol, los reflejos y el movimiento se calculan al momento. La calidad automática elige un nivel inicial según el equipo y ajusta resolución y bordes mientras se camina.
+
+La **vista aérea** muestra la ciudad completa con el precio o nombre de cada publicación y filtros por casas, departamentos, proyectos, terrenos, agentes, distritos y espacios para anunciar. Tocar una etiqueta baja hasta esa pantalla, y tocar la avenida baja a caminar en ese punto. La ficha de cada pantalla permite pasar a la anterior o la siguiente dentro del filtro.
+
+El anunciante puede seleccionar una de cinco pantallas premium en `/dashboard/promote/create`; la promoción creada aparece en su ubicación dentro de City. Un enlace como `/city?billboard=A12` enfoca una pantalla. Las impresiones locales exigen visibilidad en cámara, distancia y 1,2 segundos de exposición; la vista aérea no las cuenta. El dashboard muestra esas métricas de sesión separadas de las cifras demo precargadas.
+
+Controles: arrastrar para mirar; tocar el suelo para caminar hasta ese punto; tocar una pantalla para acercarse; `W`/`↑` y `S`/`↓` para avanzar y retroceder; `A` y `D` para moverse de lado; `←` y `→` para girar; `Mayús` para ir más rápido; rueda o pellizco para avanzar; botones táctiles en móvil. Hay recorrido automático, búsqueda, plano, calidades Auto/Baja/Media/Alta y vista 2D manual o automática cuando no hay WebGL 2, el equipo pide ahorrar datos o baja el rendimiento. El sonido de la calle y el mar se genera en el navegador y solo empieza si el usuario lo activa. Dos pantallas reproducen clips de seis segundos, creados desde fotos de las propiedades, en loop y sin audio. No son tours reales.
 
 El modelo espacial contiene zona, edificio, fachada, identificador, formato, visibilidad estimada, orientación, posición y rotación. La segunda migración extiende `billboard_placements`, vincula promociones a pantallas y prepara eventos de servidor con RLS. No se ha ejecutado contra una base de datos. `CityZone`, `CitySeason`, `CityTakeover` y el catálogo de productos publicitarios preparan futuras zonas, semanas temáticas y patrocinios. Solo Central Avenue está construida. Cinco espacios reservados para campañas dejan al menos 16 pantallas orgánicas.
 
